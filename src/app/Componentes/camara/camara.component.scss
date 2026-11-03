@@ -502,3 +502,18 @@
   color: #b8790a !important;
   background: rgba(245, 166, 35, .12) !important;
 }
+
+.btn-tara {
+  margin: 12px 0;
+  --border-color: #24a99d;
+  --color: #168d83;
+  --border-radius: 24px;
+  --border-width: 1px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+
+  &[disabled] {
+    opacity: 0.55;
+  }
+}

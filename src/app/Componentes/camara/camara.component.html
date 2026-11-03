@@ -41,7 +41,8 @@
     <header class="panel__head">
       <span class="eyebrow">Balanza digital</span>
       <span class="status-dot" [class.status-dot--on]="conexion && !realizandoTara && !modoPruebaSinBalanza"
-        [class.status-dot--busy]="realizandoTara || modoPruebaSinBalanza"></span>
+        [class.status-dot--busy]="realizandoTara || modoPruebaSinBalanza">
+      </span>
     </header>
 
     <div class="readout">
@@ -53,13 +54,28 @@
     </div>
 
     <div class="scale-status">
-      <span *ngIf="modoPruebaSinBalanza" class="scale-status__busy">● Modo prueba — peso simulado</span>
-      <span *ngIf="!modoPruebaSinBalanza && conexion && !realizandoTara" class="scale-status__ok">● Balanza
-        conectada</span>
-      <span *ngIf="!modoPruebaSinBalanza && !conexion && !realizandoTara" class="scale-status__off">● Balanza
-        desconectada</span>
-      <span *ngIf="!modoPruebaSinBalanza && realizandoTara" class="scale-status__busy">◐ Realizando tara…</span>
+      <span *ngIf="modoPruebaSinBalanza" class="scale-status__busy">
+        ● Modo prueba — peso simulado
+      </span>
+      <span *ngIf="!modoPruebaSinBalanza && conexion && !realizandoTara" class="scale-status__ok">
+        ● Balanza conectada
+      </span>
+      <span *ngIf="!modoPruebaSinBalanza && !conexion && !realizandoTara" class="scale-status__off">
+        ● Balanza desconectada
+      </span>
+      <span *ngIf="!modoPruebaSinBalanza && realizandoTara" class="scale-status__busy">
+        ◐ Realizando tara…
+      </span>
     </div>
+
+    <!-- BOTÓN DE TARA REMOTA -->
+    <ion-button expand="block" fill="outline" shape="round" class="btn-tara"
+      [disabled]="!conexion || realizandoTara || modoPruebaSinBalanza || procesandoIA || mostrarModalVerificacion"
+      (click)="solicitarTaraWeb()">
+      <ion-spinner *ngIf="realizandoTara" name="crescent" slot="start"></ion-spinner>
+      <ion-icon *ngIf="!realizandoTara" name="sync-outline" slot="start"></ion-icon>
+      {{ realizandoTara ? 'Realizando tara...' : 'REALIZAR TARA' }}
+    </ion-button>
 
     <div *ngIf="mostrarMensaje" class="mensaje">{{ mensaje }}</div>
 
@@ -92,8 +108,8 @@
   </section>
 
   <!-- REGISTRAR CAPTURA -->
-  <ion-button expand="block" shape="round" class="btn-capturar" [disabled]="!camaraOperativa || procesandoIA"
-    (click)="guardarCapturaWeb()">
+  <ion-button expand="block" shape="round" class="btn-capturar"
+    [disabled]="!camaraOperativa || procesandoIA || realizandoTara" (click)="guardarCapturaWeb()">
     <ion-spinner *ngIf="procesandoIA" name="crescent" slot="start"></ion-spinner>
     <ion-icon *ngIf="!procesandoIA" name="camera-outline" slot="start"></ion-icon>
     {{ procesandoIA ? 'Analizando con IA...' : 'Registrar captura' }}
@@ -103,7 +119,9 @@
   <div class="modal-backdrop" *ngIf="mostrarModalVerificacion">
     <div class="modal-card">
       <header class="modal-header">
-        <div class="modal-icono"><ion-icon name="checkmark-done-circle-outline"></ion-icon></div>
+        <div class="modal-icono">
+          <ion-icon name="checkmark-done-circle-outline"></ion-icon>
+        </div>
         <h3>Verificación de Captura</h3>
         <p>Valida los resultados del modelo antes de guardar el registro en la faena.</p>
       </header>
@@ -111,9 +129,11 @@
       <div class="modal-body" *ngIf="datosPendientesVerificacion">
         <div class="preview-img-container" *ngIf="datosPendientesVerificacion.imagen_url">
           <img [src]="datosPendientesVerificacion.imagen_url" alt="Previsualización de captura">
-          <span class="preview-confianza">{{ datosPendientesVerificacion.porcentaje | number:'1.1-1' }}%
-            Confianza</span>
+          <span class="preview-confianza">
+            {{ datosPendientesVerificacion.porcentaje | number:'1.1-1' }}% Confianza
+          </span>
         </div>
+
         <div class="datos-grid">
           <div class="dato-box">
             <span class="dato-box__label">Especie clasificada</span>
@@ -121,7 +141,9 @@
           </div>
           <div class="dato-box">
             <span class="dato-box__label">Peso en balanza</span>
-            <strong class="dato-box__valor">{{ datosPendientesVerificacion.peso | number:'1.2-2' }} g</strong>
+            <strong class="dato-box__valor">
+              {{ datosPendientesVerificacion.peso | number:'1.2-2' }} g
+            </strong>
           </div>
         </div>
       </div>

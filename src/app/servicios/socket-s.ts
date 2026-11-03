@@ -55,9 +55,16 @@ export class SocketS {
     this.socket.off('taraRealizada');
     this.socket.off('connect');
     this.socket.off('disconnect');
+    this.socket.off('taraError');
   }
 
   desconectar(): void {
     this.socket.disconnect();
   }
+
+  escucharErrorTara(callback: (data: any) => void): void {
+    this.socket.off('taraError');
+    this.socket.on('taraError', callback);
+  }
+
 }
