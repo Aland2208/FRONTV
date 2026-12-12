@@ -35,7 +35,8 @@ export class CamaraComponent implements OnInit, OnDestroy {
     especie: string; peso: number; porcentaje: number; hora: string; id: number; imagen_url?: string;
   } | null = null;
 
-  // Balanza y tara
+  // Balanza: datos en gramos, visualización en libras
+  readonly GRAMOS_POR_LIBRA = 453.59237;
   modoPruebaSinBalanza = false;
   pesoPrueba = 250;
   peso = 0;
@@ -43,8 +44,6 @@ export class CamaraComponent implements OnInit, OnDestroy {
   conexion = false;
   mensaje = '';
   mostrarMensaje = false;
-  realizandoTara = false;
-  private idOrdenTaraPendiente: string | null = null;
 
   // Control de conexiones
   private comprobandoEstado = false;
@@ -57,7 +56,6 @@ export class CamaraComponent implements OnInit, OnDestroy {
   private readonly intervaloReconexion = 3000;
   private temporizadorConexion: any;
   private temporizadorMensaje: any;
-  private temporizadorTara: any;
   private intervaloMonitorCamara: any;
   private intervaloBuscarCamara: any;
   private intervaloVigilanciaVideo: any;
@@ -83,7 +81,6 @@ export class CamaraComponent implements OnInit, OnDestroy {
     this.fecha = '';
     this.conexion = false;
     document.addEventListener('visibilitychange', this.alCambiarVisibilidad);
-
     // Estado de cámara y reconexión
     this.cargarUrlCamaraAsignada();
     this.intervaloBuscarCamara = setInterval(() => {
@@ -91,16 +88,13 @@ export class CamaraComponent implements OnInit, OnDestroy {
     }, 3000);
     this.iniciarMonitoreoConexion();
     this.intervaloVigilanciaVideo = setInterval(() => this.verificarVideoActivo(), 2000);
-
-    // Recepción de peso del ESP32
+    // Recepción de peso del ESP32 en gramos
     this.socketService.conectado(this.alConectarSocket);
     this.socketService.desconectado(this.alDesconectarSocket);
-
     this.socketService.escucharPeso((data: any) => {
       if (this.modoPruebaSinBalanza || this.destruido) return;
       const recibido = Number(data?.peso);
       if (!Number.isFinite(recibido) || recibido < 0) return;
-
       this.peso = recibido;
       this.fecha = String(
         data?.fecha_hora || new Date().toLocaleString('es-EC', {
@@ -110,7 +104,6 @@ export class CamaraComponent implements OnInit, OnDestroy {
       );
       this.conexion = true;
       clearTimeout(this.temporizadorConexion);
-
       this.temporizadorConexion = setTimeout(() => {
         if (!this.destruido) {
           this.conexion = false;
@@ -119,37 +112,16 @@ export class CamaraComponent implements OnInit, OnDestroy {
         }
       }, 5000);
     });
-
     this.socketService.escucharGuardado(() => {
       if (!this.modoPruebaSinBalanza && !this.destruido) {
         this.mostrarAlerta('Peso guardado correctamente.');
       }
     });
-
-    // Confirmación real del ESP32
+    // Confirmación de la tara realizada con el botón físico del ESP32
     this.socketService.escucharTara((data: any) => {
       if (this.destruido || this.modoPruebaSinBalanza) return;
-      if (this.realizandoTara && this.idOrdenTaraPendiente &&
-        data?.id_orden && data.id_orden !== this.idOrdenTaraPendiente) return;
-
-      clearTimeout(this.temporizadorTara);
-      this.realizandoTara = false;
-      this.idOrdenTaraPendiente = null;
       this.mostrarAlerta(data?.mensaje || 'Tara realizada correctamente.');
     });
-
-    // Error o rechazo de tara
-    this.socketService.escucharErrorTara((data: any) => {
-      if (this.destruido || !this.realizandoTara) return;
-      if (this.idOrdenTaraPendiente && data?.id_orden &&
-        data.id_orden !== this.idOrdenTaraPendiente) return;
-
-      clearTimeout(this.temporizadorTara);
-      this.realizandoTara = false;
-      this.idOrdenTaraPendiente = null;
-      this.mostrarAlerta(data?.mensaje || 'El ESP32 rechazó la tara.');
-    });
-
     // Iniciar Socket.IO después de registrar los eventos
     this.socketService.conectar();
   }
@@ -166,44 +138,6 @@ export class CamaraComponent implements OnInit, OnDestroy {
     clearTimeout(this.temporizadorConexion);
   };
 
-  // TARA DESDE VIGÍA
-  solicitarTaraWeb(): void {
-    if (!this.conexion || this.realizandoTara || this.modoPruebaSinBalanza ||
-      this.procesandoIA || this.mostrarModalVerificacion) return;
-
-    const confirmado = window.confirm(
-      'Retira todos los objetos de la balanza. ¿Deseas realizar la tara?'
-    );
-    if (!confirmado) return;
-
-    this.realizandoTara = true;
-    this.idOrdenTaraPendiente = null;
-    clearTimeout(this.temporizadorTara);
-
-    this.temporizadorTara = setTimeout(() => {
-      if (this.destruido || !this.realizandoTara) return;
-      this.realizandoTara = false;
-      this.idOrdenTaraPendiente = null;
-      this.mostrarAlerta('No se confirmó la tara del ESP32. Comprueba el monitor serie.');
-    }, 65000);
-
-    this.balanzaService.solicitarTara().subscribe({
-      next: (res: any) => {
-        if (this.destruido || !this.realizandoTara) return;
-        this.idOrdenTaraPendiente = res?.id_orden ? String(res.id_orden) : null;
-        this.mostrarAlerta('Solicitud recibida. Esperando confirmación del ESP32.');
-      },
-      error: (error) => {
-        if (this.destruido) return;
-        clearTimeout(this.temporizadorTara);
-        this.realizandoTara = false;
-        this.idOrdenTaraPendiente = null;
-        console.error('Error solicitando tara:', error);
-        this.mostrarAlerta(error?.error?.mensaje || 'No se pudo solicitar la tara.');
-      }
-    });
-  }
-
   // RECUPERACIÓN DE CÁMARA
   private alCambiarVisibilidad = (): void => {
     if (this.destruido) return;
@@ -211,7 +145,6 @@ export class CamaraComponent implements OnInit, OnDestroy {
       this.detenerSoloVideo();
       return;
     }
-
     this.detenerSoloVideo();
     this.ultimoIntentoVideo = 0;
     this.ultimoFrameRecibido = 0;
@@ -222,13 +155,11 @@ export class CamaraComponent implements OnInit, OnDestroy {
   private verificarVideoActivo(): void {
     if (this.destruido || document.hidden || !this.PYTHON_API ||
       !this.camaraOperativa || !this.visualizacionPermitida) return;
-
     const referencia = this.ultimoFrameRecibido || this.ultimoIntentoVideo;
     if (!referencia) {
       this.iniciarTransmisionCamara();
       return;
     }
-
     if (Date.now() - referencia > this.tiempoMaximoSinFrames) {
       console.warn('Video congelado. Intentando recuperar transmisión...');
       this.detenerSoloVideo();
@@ -241,31 +172,25 @@ export class CamaraComponent implements OnInit, OnDestroy {
   // CONSULTAR URL DEL TÚNEL
   cargarUrlCamaraAsignada(): void {
     if (this.destruido || document.hidden || this.buscandoCamara) return;
-
     const idUsuario = this.authService.obtenerIdUsuario();
     if (!idUsuario) {
       this.desconectarCamara();
       return;
     }
-
     this.buscandoCamara = true;
     const consultaActual = ++this.idConsultaCamara;
-
     this.authService.obtenerUrlCamaraVinculada(idUsuario).subscribe({
       next: (res: any) => {
         this.buscandoCamara = false;
         if (this.destruido || consultaActual !== this.idConsultaCamara) return;
-
         const nuevaUrl = Number(res?.estado) === 1 && res?.url_camara
           ? String(res.url_camara).trim().replace(/\/+$/, '')
           : '';
-
         if (!nuevaUrl) {
           this.PYTHON_API = '';
           this.desconectarCamara();
           return;
         }
-
         if (nuevaUrl !== this.PYTHON_API) {
           console.log('Nueva URL de cámara detectada');
           this.detenerSoloVideo();
@@ -275,7 +200,6 @@ export class CamaraComponent implements OnInit, OnDestroy {
           this.camaraOperativa = false;
           this.visualizacionPermitida = false;
         }
-
         this.consultarEstadoCamara();
       },
       error: (error) => {
@@ -291,7 +215,6 @@ export class CamaraComponent implements OnInit, OnDestroy {
   iniciarMonitoreoConexion(): void {
     clearInterval(this.intervaloMonitorCamara);
     this.consultarEstadoCamara();
-
     this.intervaloMonitorCamara = setInterval(() => {
       if (!document.hidden) this.consultarEstadoCamara();
     }, 3000);
@@ -300,16 +223,13 @@ export class CamaraComponent implements OnInit, OnDestroy {
   private consultarEstadoCamara(): void {
     if (!this.PYTHON_API || this.comprobandoEstado ||
       this.destruido || document.hidden) return;
-
     const token = this.authService.obtenerToken();
     if (!token) {
       this.desconectarCamara();
       return;
     }
-
     const urlConsultada = this.PYTHON_API;
     this.comprobandoEstado = true;
-
     this.http.get<any>(`${urlConsultada}/api-local/estado`, {
       headers: new HttpHeaders({ Authorization: `Bearer ${token}` }),
       timeout: 8000
@@ -318,21 +238,17 @@ export class CamaraComponent implements OnInit, OnDestroy {
         this.comprobandoEstado = false;
         if (this.destruido || document.hidden ||
           urlConsultada !== this.PYTHON_API) return;
-
         if (Number(estado?.estado) !== 1) {
           this.desconectarCamara();
           return;
         }
-
         this.servidorCamaraResponde = true;
         this.camaraOperativa = [true, 1, '1'].includes(estado.camara_operativa);
         this.visualizacionPermitida = [true, 1, '1'].includes(estado.visualizacion_habilitada);
-
         if (!this.camaraOperativa || !this.visualizacionPermitida) {
           this.detenerSoloVideo();
           return;
         }
-
         if (!this.camaraConectada && !this.controladorVideo &&
           Date.now() - this.ultimoIntentoVideo >= this.intervaloReconexion) {
           this.iniciarTransmisionCamara();
@@ -342,7 +258,6 @@ export class CamaraComponent implements OnInit, OnDestroy {
         this.comprobandoEstado = false;
         if (this.destruido || document.hidden ||
           urlConsultada !== this.PYTHON_API) return;
-
         console.warn('No se pudo consultar el estado de la cámara:', error);
         this.servidorCamaraResponde = false;
         this.camaraOperativa = false;
@@ -358,7 +273,6 @@ export class CamaraComponent implements OnInit, OnDestroy {
       this.controladorVideo.abort();
       this.controladorVideo = undefined;
     }
-
     this.camaraConectada = false;
     this.urlCamara = '';
     this.limpiarFrameActual();
@@ -376,12 +290,10 @@ export class CamaraComponent implements OnInit, OnDestroy {
     const token = this.authService.obtenerToken();
     if (this.destruido || document.hidden || !token || !this.PYTHON_API ||
       !this.camaraOperativa || !this.visualizacionPermitida || this.controladorVideo) return;
-
     const controlador = new AbortController();
     this.controladorVideo = controlador;
     this.ultimoIntentoVideo = Date.now();
     this.ultimoFrameRecibido = 0;
-
     this.httpVideoFeed(`${this.PYTHON_API}/video_feed`, token, controlador.signal)
       .catch((error) => {
         if (controlador.signal.aborted || this.destruido) return;
@@ -402,43 +314,34 @@ export class CamaraComponent implements OnInit, OnDestroy {
       signal,
       cache: 'no-store'
     });
-
     if (!respuesta.ok || !respuesta.body) {
       throw new Error(`No se pudo iniciar video: HTTP ${respuesta.status}`);
     }
-
     const lector = respuesta.body.getReader();
     const separadorCabecera = new Uint8Array([13, 10, 13, 10]);
     const separadorFrame = new Uint8Array([
       13, 10, 45, 45, 102, 114, 97, 109, 101, 13, 10
     ]);
-
     let buffer = new Uint8Array(0);
-
     try {
       while (!signal.aborted) {
         const { done, value } = await lector.read();
         if (done) break;
-
         const siguiente = new Uint8Array(buffer.length + value.length);
         siguiente.set(buffer);
         siguiente.set(value, buffer.length);
         buffer = siguiente;
-
         while (!signal.aborted) {
           const finCabecera = this.buscarBytes(buffer, separadorCabecera);
           if (finCabecera < 0) break;
-
           const inicioFrame = finCabecera + separadorCabecera.length;
           const finFrame = this.buscarBytes(buffer, separadorFrame, inicioFrame);
           if (finFrame < 0) break;
-
           if (finFrame > inicioFrame) {
             this.mostrarFrame(buffer.slice(inicioFrame, finFrame));
           }
           buffer = buffer.slice(finFrame + 2);
         }
-
         if (buffer.length > 8 * 1024 * 1024) {
           throw new Error('El buffer de video superó el tamaño permitido.');
         }
@@ -450,7 +353,6 @@ export class CamaraComponent implements OnInit, OnDestroy {
         // El lector puede estar cerrado tras abortar.
       }
     }
-
     if (!signal.aborted) throw new Error('La transmisión de video finalizó.');
   }
 
@@ -475,20 +377,16 @@ export class CamaraComponent implements OnInit, OnDestroy {
     if (this.destruido || document.hidden || !this.visualizacionPermitida ||
       !this.camaraOperativa || !this.controladorVideo ||
       this.controladorVideo.signal.aborted) return;
-
     const bytes = new Uint8Array(new ArrayBuffer(datos.byteLength));
     bytes.set(datos);
-
     const nuevaUrl = URL.createObjectURL(
       new Blob([bytes.buffer], { type: 'image/jpeg' })
     );
-
     const urlAnterior = this.urlFrameActual;
     this.urlFrameActual = nuevaUrl;
     this.urlCamara = nuevaUrl;
     this.camaraConectada = true;
     this.ultimoFrameRecibido = Date.now();
-
     if (urlAnterior) {
       setTimeout(() => URL.revokeObjectURL(urlAnterior), 1000);
     }
@@ -513,30 +411,26 @@ export class CamaraComponent implements OnInit, OnDestroy {
   // CAPTURA CON IA Y PESO REAL
   guardarCapturaWeb(): void {
     if (!this.camaraOperativa || !this.PYTHON_API ||
-      this.procesandoIA || this.realizandoTara) {
+      this.procesandoIA) {
       if (!this.procesandoIA) {
-        this.mostrarAlerta('Cámara no disponible o balanza ocupada.');
+        this.mostrarAlerta('Cámara no disponible.');
       }
       return;
     }
-
+    // El peso se conserva en gramos para el registro.
     const pesoRegistro = this.modoPruebaSinBalanza
       ? this.pesoPrueba : this.peso;
-
     if (!this.modoPruebaSinBalanza && (!this.conexion || pesoRegistro <= 0)) {
       this.mostrarAlerta('No hay peso válido en la balanza.');
       return;
     }
-
     const token = this.authService.obtenerToken();
     if (!token) {
       this.mostrarAlerta('La sesión no está disponible.');
       return;
     }
-
     this.procesandoIA = true;
     this.mostrarAlerta('Procesando captura con IA...');
-
     this.http.post<any>(
       `${this.PYTHON_API}/api-local/subir-cloudinary`, {},
       { headers: new HttpHeaders({ Authorization: `Bearer ${token}` }) }
@@ -544,17 +438,14 @@ export class CamaraComponent implements OnInit, OnDestroy {
       next: (resPython) => {
         this.procesandoIA = false;
         if (this.destruido) return;
-
         const idEspecie = Number(resPython?.id_deteccion);
         const especie = String(resPython?.especie || '');
         const imagenUrl = String(resPython?.imagen_url || '');
         const porcentaje = Number(resPython?.porcentaje);
-
         if (!idEspecie || !imagenUrl || !Number.isFinite(porcentaje)) {
           this.mostrarAlerta('No se obtuvieron los datos de la captura.');
           return;
         }
-
         this.datosPendientesVerificacion = {
           id_especie: idEspecie,
           especie,
@@ -583,13 +474,12 @@ export class CamaraComponent implements OnInit, OnDestroy {
   // CONFIRMAR Y GUARDAR
   confirmarCapturaModal(): void {
     if (!this.datosPendientesVerificacion) return;
-
     const idUsuario = this.authService.obtenerIdUsuario();
     if (!idUsuario) {
       this.mostrarAlerta('No se pudo identificar al usuario.');
       return;
     }
-
+    // El backend y MySQL reciben el peso original en gramos.
     const datos = {
       id_especie: this.datosPendientesVerificacion.id_especie,
       id_usuario: idUsuario,
@@ -597,15 +487,12 @@ export class CamaraComponent implements OnInit, OnDestroy {
       imagen_url: this.datosPendientesVerificacion.imagen_url,
       porcentaje: this.datosPendientesVerificacion.porcentaje
     };
-
     const respaldoVisual = { ...this.datosPendientesVerificacion };
     this.mostrarModalVerificacion = false;
     this.datosPendientesVerificacion = null;
-
     this.balanzaService.registrarCaptura(datos).subscribe({
       next: () => {
         if (this.destruido) return;
-
         this.ultimoResultado = {
           especie: respaldoVisual.especie,
           peso: respaldoVisual.peso,
@@ -620,7 +507,6 @@ export class CamaraComponent implements OnInit, OnDestroy {
           id: respaldoVisual.id_especie,
           imagen_url: respaldoVisual.imagen_url
         };
-
         this.mostrarAlerta(`Captura registrada (${respaldoVisual.especie})`);
       },
       error: (error) => {
@@ -636,7 +522,6 @@ export class CamaraComponent implements OnInit, OnDestroy {
     this.mensaje = texto;
     this.mostrarMensaje = true;
     clearTimeout(this.temporizadorMensaje);
-
     this.temporizadorMensaje = setTimeout(() => {
       if (!this.destruido) this.mostrarMensaje = false;
     }, 3000);
@@ -646,15 +531,12 @@ export class CamaraComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destruido = true;
     this.idConsultaCamara++;
-
     document.removeEventListener('visibilitychange', this.alCambiarVisibilidad);
     clearInterval(this.intervaloBuscarCamara);
     clearInterval(this.intervaloMonitorCamara);
     clearInterval(this.intervaloVigilanciaVideo);
     clearTimeout(this.temporizadorConexion);
     clearTimeout(this.temporizadorMensaje);
-    clearTimeout(this.temporizadorTara);
-
     this.detenerSoloVideo();
     this.socketService.dejarDeEscucharBalanza();
   }
