@@ -1,3 +1,5 @@
+import { inject } from '@angular/core';
+import { UnidadPesoS } from '../../servicios/unidad-peso-s';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -56,6 +58,7 @@ interface TipoReporte {
   imports: [CommonModule, FormsModule, IonIcon]
 })
 export class ReportesAdminComponent implements OnInit {
+  readonly unidadPeso = inject(UnidadPesoS);
 
   formatearFechaHora(fecha: string | null): string {
     return fecha ? formatearFechaHoraEcuador(fecha) : '—';
@@ -207,7 +210,7 @@ export class ReportesAdminComponent implements OnInit {
           this.cdr.detectChanges();
         },
         error: (error: any) => {
-          
+
 
           this.reportes = [];
           this.total = 0;
@@ -236,7 +239,7 @@ export class ReportesAdminComponent implements OnInit {
         this.cdr.detectChanges();
       },
       error: (error: any) => {
-        
+
 
         this.tiposReporte = [];
 
@@ -479,7 +482,7 @@ export class ReportesAdminComponent implements OnInit {
           this.cargarReportes();
         },
         error: (error: any) => {
-          
+
 
           this.guardando = false;
 
@@ -522,7 +525,7 @@ export class ReportesAdminComponent implements OnInit {
       return '—';
     }
 
-    return `${Number(peso).toFixed(2)} g`;
+    return this.unidadPeso.formatear(peso);
   }
 
   // ==========================================
@@ -624,7 +627,7 @@ export class ReportesAdminComponent implements OnInit {
           this.cdr.detectChanges();
         },
         error: (error: any) => {
-          
+
 
           this.generandoPDF = false;
 
@@ -703,7 +706,7 @@ export class ReportesAdminComponent implements OnInit {
           this.cdr.detectChanges();
         },
         error: (error: any) => {
-          
+
 
           this.generandoCSV = false;
 

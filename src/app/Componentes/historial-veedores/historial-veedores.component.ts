@@ -1,339 +1,342 @@
-import {CommonModule} from '@angular/common';
-import {ChangeDetectorRef,Component,OnInit} from '@angular/core';
-import {FormsModule} from '@angular/forms';
-import {IonIcon,ToastController} from '@ionic/angular/standalone';
-import {Auth} from '../../servicios/auth';
+import { inject } from '@angular/core';
+import { UnidadPesoS } from '../../servicios/unidad-peso-s';
+import { CommonModule } from '@angular/common';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { IonIcon, ToastController } from '@ionic/angular/standalone';
+import { Auth } from '../../servicios/auth';
 
-interface VeedorHistorial{
- id_usuario:number;
- nombre:string;
- apellido:string;
- correo:string;
- estado:number;
- total_reportes:number;
- reportes_completos:number;
- reportes_incompletos:number;
- relacion_actual:number;
- primera_asignacion:string|null;
- ultima_fecha_fin:string|null;
+interface VeedorHistorial {
+    id_usuario: number;
+    nombre: string;
+    apellido: string;
+    correo: string;
+    estado: number;
+    total_reportes: number;
+    reportes_completos: number;
+    reportes_incompletos: number;
+    relacion_actual: number;
+    primera_asignacion: string | null;
+    ultima_fecha_fin: string | null;
 }
 
-interface ReporteHistorial{
- id_reporte:number;
- id_captura:number|null;
- id_usuario:number;
- id_tipo_reporte:number|null;
- titulo:string|null;
- archivo_pdf:number|null;
- archivo_csv:number|null;
- fecha_reporte:string;
- hora_reporte:string;
- fecha_generacion:string;
- nombre_tipo:string|null;
- peso:number|null;
- fecha_captura:string|null;
- hora_captura:string|null;
- id_deteccion:number|null;
- porcentaje:number|null;
- imagen_url:string|null;
- id_especie:number|null;
- especie:string|null;
- nombre_cientifico:string|null;
- estado_reporte:'Completo'|'Incompleto';
+interface ReporteHistorial {
+    id_reporte: number;
+    id_captura: number | null;
+    id_usuario: number;
+    id_tipo_reporte: number | null;
+    titulo: string | null;
+    archivo_pdf: number | null;
+    archivo_csv: number | null;
+    fecha_reporte: string;
+    hora_reporte: string;
+    fecha_generacion: string;
+    nombre_tipo: string | null;
+    peso: number | null;
+    fecha_captura: string | null;
+    hora_captura: string | null;
+    id_deteccion: number | null;
+    porcentaje: number | null;
+    imagen_url: string | null;
+    id_especie: number | null;
+    especie: string | null;
+    nombre_cientifico: string | null;
+    estado_reporte: 'Completo' | 'Incompleto';
 }
 
 @Component({
- selector:'app-historial-veedores',
- templateUrl:'./historial-veedores.component.html',
- styleUrls:['./historial-veedores.component.scss'],
- standalone:true,
- imports:[CommonModule,FormsModule,IonIcon]
+    selector: 'app-historial-veedores',
+    templateUrl: './historial-veedores.component.html',
+    styleUrls: ['./historial-veedores.component.scss'],
+    standalone: true,
+    imports: [CommonModule, FormsModule, IonIcon]
 })
-export class HistorialVeedoresComponent implements OnInit{
- veedores:VeedorHistorial[]=[];
- reportes:ReporteHistorial[]=[];
- veedorSeleccionado:VeedorHistorial|null=null;
- reporteSeleccionado:ReporteHistorial|null=null;
+export class HistorialVeedoresComponent implements OnInit {
+    readonly unidadPeso = inject(UnidadPesoS);
+    veedores: VeedorHistorial[] = [];
+    reportes: ReporteHistorial[] = [];
+    veedorSeleccionado: VeedorHistorial | null = null;
+    reporteSeleccionado: ReporteHistorial | null = null;
 
- cargando=true;
- cargandoReportes=false;
+    cargando = true;
+    cargandoReportes = false;
 
- busquedaVeedor='';
- busquedaReporte='';
- filtroEstado='Todos';
+    busquedaVeedor = '';
+    busquedaReporte = '';
+    filtroEstado = 'Todos';
 
- totalReportes=0;
- reportesCompletos=0;
- reportesIncompletos=0;
+    totalReportes = 0;
+    reportesCompletos = 0;
+    reportesIncompletos = 0;
 
- constructor(
-  private authService:Auth,
-  private toastController:ToastController,
-  private cdr:ChangeDetectorRef
- ){}
+    constructor(
+        private authService: Auth,
+        private toastController: ToastController,
+        private cdr: ChangeDetectorRef
+    ) { }
 
- ngOnInit():void{
-  this.cargarVeedores();
- }
+    ngOnInit(): void {
+        this.cargarVeedores();
+    }
 
- // =====================================================
- // CARGAR VEEDORES
- // =====================================================
- cargarVeedores():void{
-  const idAdministrador=this.authService.obtenerIdUsuario();
+    // =====================================================
+    // CARGAR VEEDORES
+    // =====================================================
+    cargarVeedores(): void {
+        const idAdministrador = this.authService.obtenerIdUsuario();
 
-  if(!idAdministrador){
-   this.cargando=false;
-   this.mostrarToast('No se pudo identificar al administrador.','danger');
-   return;
-  }
+        if (!idAdministrador) {
+            this.cargando = false;
+            this.mostrarToast('No se pudo identificar al administrador.', 'danger');
+            return;
+        }
 
-  this.cargando=true;
+        this.cargando = true;
 
-  this.authService.getVeedoresHistorial(idAdministrador).subscribe({
-   next:(resp:any)=>{
-    this.veedores=(resp.data||[]).map((veedor:any)=>({
-     ...veedor,
-     total_reportes:Number(veedor.total_reportes||0),
-     reportes_completos:Number(veedor.reportes_completos||0),
-     reportes_incompletos:Number(veedor.reportes_incompletos||0),
-     relacion_actual:Number(veedor.relacion_actual||0)
-    }));
+        this.authService.getVeedoresHistorial(idAdministrador).subscribe({
+            next: (resp: any) => {
+                this.veedores = (resp.data || []).map((veedor: any) => ({
+                    ...veedor,
+                    total_reportes: Number(veedor.total_reportes || 0),
+                    reportes_completos: Number(veedor.reportes_completos || 0),
+                    reportes_incompletos: Number(veedor.reportes_incompletos || 0),
+                    relacion_actual: Number(veedor.relacion_actual || 0)
+                }));
 
-    this.cargando=false;
-    this.cdr.detectChanges();
-   },
-   error:async(error:any)=>{
-    
-    this.veedores=[];
-    this.cargando=false;
-    await this.mostrarToast(
-     'No se pudo cargar el historial de veedores.',
-     'danger'
-    );
-    this.cdr.detectChanges();
-   }
-  });
- }
+                this.cargando = false;
+                this.cdr.detectChanges();
+            },
+            error: async (error: any) => {
 
- // =====================================================
- // VEEDORES FILTRADOS
- // =====================================================
- get veedoresFiltrados():VeedorHistorial[]{
-  const texto=this.busquedaVeedor.trim().toLowerCase();
+                this.veedores = [];
+                this.cargando = false;
+                await this.mostrarToast(
+                    'No se pudo cargar el historial de veedores.',
+                    'danger'
+                );
+                this.cdr.detectChanges();
+            }
+        });
+    }
 
-  if(!texto)return this.veedores;
+    // =====================================================
+    // VEEDORES FILTRADOS
+    // =====================================================
+    get veedoresFiltrados(): VeedorHistorial[] {
+        const texto = this.busquedaVeedor.trim().toLowerCase();
 
-  return this.veedores.filter(veedor=>{
-   const nombre=`${veedor.nombre} ${veedor.apellido}`.toLowerCase();
-   const correo=(veedor.correo||'').toLowerCase();
+        if (!texto) return this.veedores;
 
-   return nombre.includes(texto)||correo.includes(texto);
-  });
- }
+        return this.veedores.filter(veedor => {
+            const nombre = `${veedor.nombre} ${veedor.apellido}`.toLowerCase();
+            const correo = (veedor.correo || '').toLowerCase();
 
- // =====================================================
- // ABRIR HISTORIAL DE VEEDOR
- // =====================================================
- verHistorial(veedor:VeedorHistorial):void{
-  this.veedorSeleccionado=veedor;
-  this.reportes=[];
-  this.busquedaReporte='';
-  this.filtroEstado='Todos';
-  this.totalReportes=0;
-  this.reportesCompletos=0;
-  this.reportesIncompletos=0;
+            return nombre.includes(texto) || correo.includes(texto);
+        });
+    }
 
-  this.cargarReportesVeedor();
- }
+    // =====================================================
+    // ABRIR HISTORIAL DE VEEDOR
+    // =====================================================
+    verHistorial(veedor: VeedorHistorial): void {
+        this.veedorSeleccionado = veedor;
+        this.reportes = [];
+        this.busquedaReporte = '';
+        this.filtroEstado = 'Todos';
+        this.totalReportes = 0;
+        this.reportesCompletos = 0;
+        this.reportesIncompletos = 0;
 
- // =====================================================
- // CARGAR REPORTES DEL VEEDOR
- // =====================================================
- cargarReportesVeedor():void{
-  if(!this.veedorSeleccionado)return;
+        this.cargarReportesVeedor();
+    }
 
-  const idAdministrador=this.authService.obtenerIdUsuario();
+    // =====================================================
+    // CARGAR REPORTES DEL VEEDOR
+    // =====================================================
+    cargarReportesVeedor(): void {
+        if (!this.veedorSeleccionado) return;
 
-  if(!idAdministrador){
-   this.mostrarToast('No se pudo identificar al administrador.','danger');
-   return;
-  }
+        const idAdministrador = this.authService.obtenerIdUsuario();
 
-  this.cargandoReportes=true;
+        if (!idAdministrador) {
+            this.mostrarToast('No se pudo identificar al administrador.', 'danger');
+            return;
+        }
 
-  this.authService.getReportesHistorialVeedor(
-   idAdministrador,
-   this.veedorSeleccionado.id_usuario
-  ).subscribe({
-   next:(resp:any)=>{
-    this.reportes=(resp.data||[]).map((reporte:any)=>({
-     ...reporte,
-     id_reporte:Number(reporte.id_reporte),
-     id_usuario:Number(reporte.id_usuario),
-     id_captura:reporte.id_captura!==null
-      ? Number(reporte.id_captura)
-      : null,
-     id_tipo_reporte:reporte.id_tipo_reporte!==null
-      ? Number(reporte.id_tipo_reporte)
-      : null,
-     id_deteccion:reporte.id_deteccion!==null
-      ? Number(reporte.id_deteccion)
-      : null,
-     id_especie:reporte.id_especie!==null
-      ? Number(reporte.id_especie)
-      : null,
-     peso:reporte.peso!==null
-      ? Number(reporte.peso)
-      : null,
-     porcentaje:reporte.porcentaje!==null
-      ? Number(reporte.porcentaje)
-      : null,
-     archivo_pdf:Number(reporte.archivo_pdf||0),
-     archivo_csv:Number(reporte.archivo_csv||0)
-    }));
+        this.cargandoReportes = true;
 
-    this.totalReportes=Number(
-     resp.resumen?.total??this.reportes.length
-    );
+        this.authService.getReportesHistorialVeedor(
+            idAdministrador,
+            this.veedorSeleccionado.id_usuario
+        ).subscribe({
+            next: (resp: any) => {
+                this.reportes = (resp.data || []).map((reporte: any) => ({
+                    ...reporte,
+                    id_reporte: Number(reporte.id_reporte),
+                    id_usuario: Number(reporte.id_usuario),
+                    id_captura: reporte.id_captura !== null
+                        ? Number(reporte.id_captura)
+                        : null,
+                    id_tipo_reporte: reporte.id_tipo_reporte !== null
+                        ? Number(reporte.id_tipo_reporte)
+                        : null,
+                    id_deteccion: reporte.id_deteccion !== null
+                        ? Number(reporte.id_deteccion)
+                        : null,
+                    id_especie: reporte.id_especie !== null
+                        ? Number(reporte.id_especie)
+                        : null,
+                    peso: reporte.peso !== null
+                        ? Number(reporte.peso)
+                        : null,
+                    porcentaje: reporte.porcentaje !== null
+                        ? Number(reporte.porcentaje)
+                        : null,
+                    archivo_pdf: Number(reporte.archivo_pdf || 0),
+                    archivo_csv: Number(reporte.archivo_csv || 0)
+                }));
 
-    this.reportesCompletos=Number(
-     resp.resumen?.completos??0
-    );
+                this.totalReportes = Number(
+                    resp.resumen?.total ?? this.reportes.length
+                );
 
-    this.reportesIncompletos=Number(
-     resp.resumen?.incompletos??0
-    );
+                this.reportesCompletos = Number(
+                    resp.resumen?.completos ?? 0
+                );
 
-    this.cargandoReportes=false;
-    this.cdr.detectChanges();
-   },
-   error:async(error:any)=>{
-    
+                this.reportesIncompletos = Number(
+                    resp.resumen?.incompletos ?? 0
+                );
 
-    this.reportes=[];
-    this.totalReportes=0;
-    this.reportesCompletos=0;
-    this.reportesIncompletos=0;
-    this.cargandoReportes=false;
+                this.cargandoReportes = false;
+                this.cdr.detectChanges();
+            },
+            error: async (error: any) => {
 
-    await this.mostrarToast(
-     'No se pudo cargar el historial del veedor.',
-     'danger'
-    );
 
-    this.cdr.detectChanges();
-   }
-  });
- }
+                this.reportes = [];
+                this.totalReportes = 0;
+                this.reportesCompletos = 0;
+                this.reportesIncompletos = 0;
+                this.cargandoReportes = false;
 
- // =====================================================
- // REPORTES FILTRADOS
- // =====================================================
- get reportesFiltrados():ReporteHistorial[]{
-  const texto=this.busquedaReporte.trim().toLowerCase();
+                await this.mostrarToast(
+                    'No se pudo cargar el historial del veedor.',
+                    'danger'
+                );
 
-  return this.reportes.filter(reporte=>{
-   const coincideEstado=
-    this.filtroEstado==='Todos' ||
-    reporte.estado_reporte===this.filtroEstado;
+                this.cdr.detectChanges();
+            }
+        });
+    }
 
-   const contenido=[
-    reporte.id_reporte,
-    reporte.titulo,
-    reporte.nombre_tipo,
-    reporte.especie,
-    reporte.nombre_cientifico,
-    reporte.fecha_reporte
-   ]
-    .map(valor=>String(valor??'').toLowerCase())
-    .join(' ');
+    // =====================================================
+    // REPORTES FILTRADOS
+    // =====================================================
+    get reportesFiltrados(): ReporteHistorial[] {
+        const texto = this.busquedaReporte.trim().toLowerCase();
 
-   const coincideBusqueda=
-    !texto||contenido.includes(texto);
+        return this.reportes.filter(reporte => {
+            const coincideEstado =
+                this.filtroEstado === 'Todos' ||
+                reporte.estado_reporte === this.filtroEstado;
 
-   return coincideEstado&&coincideBusqueda;
-  });
- }
+            const contenido = [
+                reporte.id_reporte,
+                reporte.titulo,
+                reporte.nombre_tipo,
+                reporte.especie,
+                reporte.nombre_cientifico,
+                reporte.fecha_reporte
+            ]
+                .map(valor => String(valor ?? '').toLowerCase())
+                .join(' ');
 
- // =====================================================
- // FILTROS
- // =====================================================
- seleccionarFiltro(estado:string):void{
-  this.filtroEstado=estado;
- }
+            const coincideBusqueda =
+                !texto || contenido.includes(texto);
 
- // =====================================================
- // VOLVER A LAS TARJETAS
- // =====================================================
- volverAVeedores():void{
-  this.veedorSeleccionado=null;
-  this.reporteSeleccionado=null;
-  this.reportes=[];
-  this.busquedaReporte='';
-  this.filtroEstado='Todos';
-  this.totalReportes=0;
-  this.reportesCompletos=0;
-  this.reportesIncompletos=0;
- }
+            return coincideEstado && coincideBusqueda;
+        });
+    }
 
- // =====================================================
- // DETALLE DEL REPORTE
- // =====================================================
- verReporte(reporte:ReporteHistorial):void{
-  this.reporteSeleccionado=reporte;
- }
+    // =====================================================
+    // FILTROS
+    // =====================================================
+    seleccionarFiltro(estado: string): void {
+        this.filtroEstado = estado;
+    }
 
- cerrarDetalle():void{
-  this.reporteSeleccionado=null;
- }
+    // =====================================================
+    // VOLVER A LAS TARJETAS
+    // =====================================================
+    volverAVeedores(): void {
+        this.veedorSeleccionado = null;
+        this.reporteSeleccionado = null;
+        this.reportes = [];
+        this.busquedaReporte = '';
+        this.filtroEstado = 'Todos';
+        this.totalReportes = 0;
+        this.reportesCompletos = 0;
+        this.reportesIncompletos = 0;
+    }
 
- // =====================================================
- // FORMATO
- // =====================================================
- formatearFecha(fecha:string|null):string{
-  if(!fecha)return '—';
+    // =====================================================
+    // DETALLE DEL REPORTE
+    // =====================================================
+    verReporte(reporte: ReporteHistorial): void {
+        this.reporteSeleccionado = reporte;
+    }
 
-  const partes=fecha.substring(0,10).split('-');
+    cerrarDetalle(): void {
+        this.reporteSeleccionado = null;
+    }
 
-  if(partes.length!==3)return fecha;
+    // =====================================================
+    // FORMATO
+    // =====================================================
+    formatearFecha(fecha: string | null): string {
+        if (!fecha) return '—';
 
-  return `${partes[2]}/${partes[1]}/${partes[0]}`;
- }
+        const partes = fecha.substring(0, 10).split('-');
 
- formatearPeso(peso:number|null):string{
-  if(peso===null||peso===undefined)return '—';
+        if (partes.length !== 3) return fecha;
 
-  return `${Number(peso).toFixed(2)} kg`;
- }
+        return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    }
 
- formatearConfianza(porcentaje:number|null):string{
-  if(porcentaje===null||porcentaje===undefined)return '—';
+    formatearPeso(peso: number | null): string {
+        if (peso === null || peso === undefined) return '—';
 
-  return `${Number(porcentaje).toFixed(2)} %`;
- }
+        return this.unidadPeso.formatear(peso);
+    }
 
- obtenerIniciales(veedor:VeedorHistorial):string{
-  const nombre=veedor.nombre?.trim().charAt(0)||'';
-  const apellido=veedor.apellido?.trim().charAt(0)||'';
+    formatearConfianza(porcentaje: number | null): string {
+        if (porcentaje === null || porcentaje === undefined) return '—';
 
-  return `${nombre}${apellido}`.toUpperCase();
- }
+        return `${Number(porcentaje).toFixed(2)} %`;
+    }
 
- // =====================================================
- // TOAST
- // =====================================================
- async mostrarToast(
-  mensaje:string,
-  color:'success'|'danger'|'warning'='success'
- ):Promise<void>{
-  const toast=await this.toastController.create({
-   message:mensaje,
-   duration:2500,
-   color,
-   position:'top'
-  });
+    obtenerIniciales(veedor: VeedorHistorial): string {
+        const nombre = veedor.nombre?.trim().charAt(0) || '';
+        const apellido = veedor.apellido?.trim().charAt(0) || '';
 
-  await toast.present();
- }
+        return `${nombre}${apellido}`.toUpperCase();
+    }
+
+    // =====================================================
+    // TOAST
+    // =====================================================
+    async mostrarToast(
+        mensaje: string,
+        color: 'success' | 'danger' | 'warning' = 'success'
+    ): Promise<void> {
+        const toast = await this.toastController.create({
+            message: mensaje,
+            duration: 2500,
+            color,
+            position: 'top'
+        });
+
+        await toast.present();
+    }
 }

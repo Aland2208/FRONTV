@@ -94,7 +94,7 @@
           </div>
           <div class="dato">
             <span>Peso acumulado</span>
-            <strong>{{ grupo.peso_total | number:'1.2-2' }} g</strong>
+            <strong>{{ unidadPeso.formatear(grupo.peso_total) }}</strong>
           </div>
           <div class="dato">
             <span>Confianza promedio</span>
@@ -119,7 +119,7 @@
 
           <div class="captura-fila" *ngFor="let captura of grupo.capturas">
             <span class="captura-id">#{{ captura.id_captura }}</span>
-            <span>{{ captura.peso | number:'1.2-2' }} g</span>
+            <span>{{ unidadPeso.formatear(captura.peso) }}</span>
             <span>{{ captura.porcentaje | number:'1.2-2' }} %</span>
             <span>{{ captura.hora_captura }}</span>
             <span class="text-center">
@@ -178,13 +178,15 @@
             <button type="button" class="btn-archivo" [disabled]="grupo.generandoPDF" (click)="generarPDF(grupo)">
               <ion-spinner *ngIf="grupo.generandoPDF" name="crescent"></ion-spinner>
               <ion-icon *ngIf="!grupo.generandoPDF" name="document-text-outline"></ion-icon>
-              <span>{{ grupo.generandoPDF ? 'Generando PDF...' : grupo.pdfGenerado ? 'Generar PDF nuevamente' : 'Generar PDF' }}</span>
+              <span>{{ grupo.generandoPDF ? 'Generando PDF...' : grupo.pdfGenerado ? 'Generar PDF nuevamente' : 'Generar
+                PDF' }}</span>
             </button>
 
             <button type="button" class="btn-archivo" [disabled]="grupo.generandoCSV" (click)="generarCSV(grupo)">
               <ion-spinner *ngIf="grupo.generandoCSV" name="crescent"></ion-spinner>
               <ion-icon *ngIf="!grupo.generandoCSV" name="grid-outline"></ion-icon>
-              <span>{{ grupo.generandoCSV ? 'Generando CSV...' : grupo.csvGenerado ? 'Generar CSV nuevamente' : 'Generar CSV' }}</span>
+              <span>{{ grupo.generandoCSV ? 'Generando CSV...' : grupo.csvGenerado ? 'Generar CSV nuevamente' : 'Generar
+                CSV' }}</span>
             </button>
           </div>
 
@@ -224,7 +226,7 @@
         <div class="resumen-card">
           <span class="resumen-label">Peso total</span>
           <strong class="resumen-value">
-            {{ resumen.peso_total | number:'1.2-2' }} <small>g</small>
+            {{ unidadPeso.formatear(resumen.peso_total) }}
           </strong>
         </div>
         <div class="resumen-card">
@@ -268,15 +270,15 @@
         <label>
           Desde
           <div class="fecha-pendiente-input">
-            <input type="date" [(ngModel)]="rangoPendientesAnteriores.fecha_inicio"
-              [max]="fechaMaximaAnterior" aria-label="Fecha inicial de pendientes anteriores">
+            <input type="date" [(ngModel)]="rangoPendientesAnteriores.fecha_inicio" [max]="fechaMaximaAnterior"
+              aria-label="Fecha inicial de pendientes anteriores">
           </div>
         </label>
         <label>
           Hasta
           <div class="fecha-pendiente-input">
-            <input type="date" [(ngModel)]="rangoPendientesAnteriores.fecha_fin"
-              [max]="fechaMaximaAnterior" aria-label="Fecha final de pendientes anteriores">
+            <input type="date" [(ngModel)]="rangoPendientesAnteriores.fecha_fin" [max]="fechaMaximaAnterior"
+              aria-label="Fecha final de pendientes anteriores">
           </div>
         </label>
         <button type="button" class="btn-buscar-pendientes" [disabled]="cargandoAnteriores"
@@ -296,7 +298,8 @@
         <p>{{ errorAnteriores }}</p>
       </div>
 
-      <div class="sin-registros" *ngIf="!cargandoAnteriores && !errorAnteriores && gruposEspeciesAnteriores.length === 0">
+      <div class="sin-registros"
+        *ngIf="!cargandoAnteriores && !errorAnteriores && gruposEspeciesAnteriores.length === 0">
         <ion-icon name="document-text-outline"></ion-icon>
         <h2>Sin pendientes en este rango</h2>
         <p>Prueba con otras fechas. Los reportes finalizados no aparecen en esta lista.</p>
@@ -335,7 +338,7 @@
           </div>
           <div class="dato-box">
             <span class="dato-box__label">Peso registrado</span>
-            <strong class="dato-box__valor">{{ capturaSeleccionadaAnular.peso | number:'1.2-2' }} g</strong>
+            <strong class="dato-box__valor">{{ unidadPeso.formatear(capturaSeleccionadaAnular.peso) }}</strong>
           </div>
           <div class="dato-box">
             <span class="dato-box__label">Hora</span>

@@ -1,131 +1,55 @@
-<!-- ========================================= -->
 <!-- MENÚS -->
-<!-- ========================================= -->
+<app-menu (cambiarVista)="cambiarVista($event)"></app-menu>
+<app-menu-usuario (cambiarVista)="cambiarVista($event)"></app-menu-usuario>
 
-<app-menu (cambiarVista)="cambiarVista($event)">
-</app-menu>
-
-<app-menu-usuario (cambiarVista)="cambiarVista($event)">
-</app-menu-usuario>
-
-<!-- ========================================= -->
 <!-- HEADER FIJO -->
-<!-- ========================================= -->
-
 <ion-header>
   <ion-toolbar class="app-toolbar">
-
     <!-- MENÚ IZQUIERDO -->
     <ion-buttons slot="start">
-      <ion-menu-button menu="menuPrincipal">
-      </ion-menu-button>
+      <ion-menu-button menu="menuPrincipal"></ion-menu-button>
     </ion-buttons>
-
     <!-- TÍTULO -->
     <ion-title>
-      <span class="app-title">
-        Observador de Pesca
-      </span>
-
-      <span class="app-subtitle">
-        Registro de campo
-      </span>
+      <span class="app-title">Observador de Pesca</span>
+      <span class="app-subtitle">Registro de campo</span>
     </ion-title>
-
-    <!-- MENÚ DERECHO -->
+    <!-- SELECTOR DE PESO Y MENÚ DERECHO -->
     <ion-buttons slot="end">
+      <div class="unidad-peso" role="group" aria-label="Unidad de peso">
+        <button type="button" [class.activa]="unidadPeso.unidad() === 'kg'"
+          [attr.aria-pressed]="unidadPeso.unidad() === 'kg'" (click)="unidadPeso.cambiar('kg')">kg</button>
+        <button type="button" [class.activa]="unidadPeso.unidad() === 'lb'"
+          [attr.aria-pressed]="unidadPeso.unidad() === 'lb'" (click)="unidadPeso.cambiar('lb')">lb</button>
+      </div>
       <ion-menu-button menu="menuUsuario">
-        <ion-icon name="person-circle-outline">
-        </ion-icon>
+        <ion-icon name="person-circle-outline"></ion-icon>
       </ion-menu-button>
     </ion-buttons>
-
   </ion-toolbar>
 </ion-header>
 
-<!-- ========================================= -->
 <!-- CONTENIDO DINÁMICO -->
-<!-- ========================================= -->
-
 <ion-content id="principal" class="app-content">
-
   <ng-container [ngSwitch]="vistaActual">
-
-    <!-- ===================================== -->
     <!-- VISTAS GENERALES -->
-    <!-- ===================================== -->
-
-    <!-- INICIO -->
-    <app-inicio *ngSwitchCase="'inicio'">
-    </app-inicio>
-
-    <!-- ===================================== -->
+    <app-inicio *ngSwitchCase="'inicio'"></app-inicio>
     <!-- VISTAS DEL VEEDOR -->
-    <!-- ===================================== -->
-
-    <!-- VISTA DE CÁMARA -->
-    <app-camara *ngSwitchCase="'camara'">
-    </app-camara>
-
-    <!-- CREAR REPORTE -->
-    <app-crear-reporte *ngSwitchCase="'crear-reporte'">
-    </app-crear-reporte>
-
-    <!-- MIS REPORTES -->
-    <app-mis-reportes *ngSwitchCase="'mis-reportes'">
-    </app-mis-reportes>
-
-    <!-- DASHBOARD DEL VEEDOR -->
-    <app-dashboard-veedor *ngSwitchCase="'dashboard'">
-    </app-dashboard-veedor>
-
-    <!-- ===================================== -->
+    <app-camara *ngSwitchCase="'camara'"></app-camara>
+    <app-crear-reporte *ngSwitchCase="'crear-reporte'"></app-crear-reporte>
+    <app-mis-reportes *ngSwitchCase="'mis-reportes'"></app-mis-reportes>
+    <app-dashboard-veedor *ngSwitchCase="'dashboard'"></app-dashboard-veedor>
     <!-- VISTAS DEL ADMINISTRADOR -->
-    <!-- ===================================== -->
-
-    <!-- USUARIOS -->
-    <app-usuarios-admin *ngSwitchCase="'usuarios'">
-    </app-usuarios-admin>
-
-    <!-- REPORTES DEL DÍA -->
-    <app-reportes-admin *ngSwitchCase="'reportes-admin'">
-    </app-reportes-admin>
-
-    <!-- HISTORIAL DE VEEDORES -->
-    <app-historial-veedores *ngSwitchCase="'historial-veedores'">
-    </app-historial-veedores>
-
-    <!-- DASHBOARD GENERAL -->
-    <app-dashboard-general *ngSwitchCase="'dashboard-general'">
-    </app-dashboard-general>
-
-    <!-- CONFIGURAR CÁMARA -->
-    <app-configurar-camara *ngSwitchCase="'configurar-camara'">
-    </app-configurar-camara>
-
-    <!-- ===================================== -->
+    <app-usuarios-admin *ngSwitchCase="'usuarios'"></app-usuarios-admin>
+    <app-reportes-admin *ngSwitchCase="'reportes-admin'"></app-reportes-admin>
+    <app-historial-veedores *ngSwitchCase="'historial-veedores'"></app-historial-veedores>
+    <app-dashboard-general *ngSwitchCase="'dashboard-general'"></app-dashboard-general>
+    <app-configurar-camara *ngSwitchCase="'configurar-camara'"></app-configurar-camara>
     <!-- VISTAS DE PERFIL -->
-    <!-- ===================================== -->
-
-    <!-- EDITAR PERFIL -->
-    <app-editar-perfil *ngSwitchCase="'editar-perfil'">
-    </app-editar-perfil>
-
-    <!-- CAMBIAR CONTRASEÑA -->
-    <app-cambiar-password *ngSwitchCase="'cambiar-password'">
-    </app-cambiar-password>
-
-    <!-- VINCULAR ADMINISTRADOR -->
-    <app-vincular-administrador *ngSwitchCase="'vincular-administrador'">
-    </app-vincular-administrador>
-
-    <!-- ===================================== -->
-    <!-- POR DEFECTO -->
-    <!-- ===================================== -->
-
-    <app-inicio *ngSwitchDefault>
-    </app-inicio>
-
+    <app-editar-perfil *ngSwitchCase="'editar-perfil'"></app-editar-perfil>
+    <app-cambiar-password *ngSwitchCase="'cambiar-password'"></app-cambiar-password>
+    <app-vincular-administrador *ngSwitchCase="'vincular-administrador'"></app-vincular-administrador>
+    <!-- VISTA POR DEFECTO -->
+    <app-inicio *ngSwitchDefault></app-inicio>
   </ng-container>
-
 </ion-content>

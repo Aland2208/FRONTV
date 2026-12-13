@@ -1,3 +1,5 @@
+import { inject } from '@angular/core';
+import { UnidadPesoS } from '../../servicios/unidad-peso-s';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -36,6 +38,7 @@ import { desplazarFecha, obtenerFechaEcuador } from '../../utilidades/fecha-ecua
   ]
 })
 export class CrearReporteComponent implements OnInit {
+  readonly unidadPeso = inject(UnidadPesoS);
 
   reportes: any[] = [];
   gruposEspecies: any[] = [];
@@ -158,7 +161,7 @@ export class CrearReporteComponent implements OnInit {
         this.cargando = false;
       },
       error: (err) => {
-        
+
         this.cargando = false;
         this.error = true;
         this.reportes = [];
@@ -312,7 +315,7 @@ export class CrearReporteComponent implements OnInit {
       error: (err) => {
         this.anulandoProceso = false;
         this.cerrarModalAnular();
-        
+
         this.mostrarNotificacion('Error del servidor', err.error?.mensaje || 'No se pudo comunicar con el backend.', 'error');
       }
     });

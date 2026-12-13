@@ -153,11 +153,14 @@
                 </div>
                 <div>
                     <span>Peso total</span>
-                    <strong>{{ cambio(resumen.peso_total, comparacion.peso_total, 1, ' g') }}</strong>
+                    <strong>{{ cambio(unidadPeso.convertir(resumen.peso_total),
+                        unidadPeso.convertir(comparacion.peso_total), 3, ' ' + unidadPeso.unidad()) }}</strong>
                 </div>
                 <div>
                     <span>Peso medio / captura</span>
-                    <strong>{{ cambio(pesoMedio || 0, (comparacion.total_capturas ? comparacion.peso_total / comparacion.total_capturas : 0), 1, ' g/captura') }}</strong>
+                    <strong>{{ cambio(unidadPeso.convertir(pesoMedio || 0),
+                        unidadPeso.convertir(comparacion.total_capturas ? comparacion.peso_total /
+                        comparacion.total_capturas : 0), 3, ' ' + unidadPeso.unidad() + '/captura') }}</strong>
                 </div>
                 <div>
                     <span>Confianza media</span>

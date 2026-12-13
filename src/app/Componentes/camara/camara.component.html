@@ -27,7 +27,7 @@
         (error)="errorCamara()" class="viewfinder__img" alt="Transmisión en vivo">
     </div>
   </section>
-  <!-- BALANZA DIGITAL: LIBRAS EN PANTALLA, GRAMOS INTERNAMENTE -->
+  <!-- BALANZA DIGITAL: KG/LB EN PANTALLA, GRAMOS INTERNAMENTE -->
   <section class="panel panel--scale">
     <header class="panel__head">
       <span class="eyebrow">Balanza digital</span>
@@ -37,11 +37,11 @@
     <div class="readout">
       <div class="readout__ticks"></div>
       <div class="readout__value">
-        {{ ((modoPruebaSinBalanza ? pesoPrueba : peso) / GRAMOS_POR_LIBRA) | number:'1.3-3' }}
-        <span class="readout__unit">lb</span>
+        {{ unidadPeso.convertir(modoPruebaSinBalanza ? pesoPrueba : peso) | number:'1.3-3' }}
+        <span class="readout__unit">{{ unidadPeso.unidad() }}</span>
       </div>
       <div class="readout__secondary">
-        {{ (modoPruebaSinBalanza ? pesoPrueba : peso) | number:'1.2-2' }} g
+        {{ unidadPeso.formatear(modoPruebaSinBalanza ? pesoPrueba : peso, unidadPeso.alternativa) }}
       </div>
     </div>
     <div class="scale-status">
@@ -63,7 +63,7 @@
     <div class="tag-data">
       <div class="tag-data__item">
         <span class="tag-data__label">Peso</span>
-        <span class="tag-data__value">{{ (ultimoResultado.peso / GRAMOS_POR_LIBRA) | number:'1.3-3' }} lb</span>
+        <span class="tag-data__value">{{ unidadPeso.formatear(ultimoResultado.peso) }}</span>
       </div>
       <div class="tag-data__divider"></div>
       <div class="tag-data__item">
@@ -88,9 +88,7 @@
   <div class="modal-backdrop" *ngIf="mostrarModalVerificacion">
     <div class="modal-card">
       <header class="modal-header">
-        <div class="modal-icono">
-          <ion-icon name="checkmark-done-circle-outline"></ion-icon>
-        </div>
+        <div class="modal-icono"><ion-icon name="checkmark-done-circle-outline"></ion-icon></div>
         <h3>Verificación de Captura</h3>
         <p>Valida los resultados del modelo antes de guardar el registro en la faena.</p>
       </header>
@@ -107,9 +105,7 @@
           </div>
           <div class="dato-box">
             <span class="dato-box__label">Peso en balanza</span>
-            <strong class="dato-box__valor">
-              {{ (datosPendientesVerificacion.peso / GRAMOS_POR_LIBRA) | number:'1.3-3' }} lb
-            </strong>
+            <strong class="dato-box__valor">{{ unidadPeso.formatear(datosPendientesVerificacion.peso) }}</strong>
           </div>
         </div>
       </div>

@@ -1,4 +1,5 @@
-
+import { inject } from '@angular/core';
+import { UnidadPesoS } from '../../servicios/unidad-peso-s';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
@@ -8,7 +9,6 @@ import { cameraOutline, warningOutline, checkmarkCircleOutline, checkmarkDoneCir
 import { BalanzaS } from '../../servicios/balanza-s';
 import { SocketS } from '../../servicios/socket-s';
 import { Auth } from '../../servicios/auth';
-
 @Component({
   selector: 'app-camara',
   templateUrl: './camara.component.html',
@@ -17,6 +17,7 @@ import { Auth } from '../../servicios/auth';
   imports: [CommonModule, IonButton, IonIcon, IonSpinner]
 })
 export class CamaraComponent implements OnInit, OnDestroy {
+  readonly unidadPeso = inject(UnidadPesoS);
   // Cámara
   PYTHON_API = '';
   urlCamara = '';
@@ -36,7 +37,6 @@ export class CamaraComponent implements OnInit, OnDestroy {
   } | null = null;
 
   // Balanza: datos en gramos, visualización en libras
-  readonly GRAMOS_POR_LIBRA = 453.59237;
   modoPruebaSinBalanza = false;
   pesoPrueba = 250;
   peso = 0;
@@ -88,7 +88,7 @@ export class CamaraComponent implements OnInit, OnDestroy {
     }, 3000);
     this.iniciarMonitoreoConexion();
     this.intervaloVigilanciaVideo = setInterval(() => this.verificarVideoActivo(), 2000);
-    // Recepción de peso del ESP32 en gramos
+    // Recepción de peso del ESP32
     this.socketService.conectado(this.alConectarSocket);
     this.socketService.desconectado(this.alDesconectarSocket);
     this.socketService.escucharPeso((data: any) => {
@@ -417,7 +417,6 @@ export class CamaraComponent implements OnInit, OnDestroy {
       }
       return;
     }
-    // El peso se conserva en gramos para el registro.
     const pesoRegistro = this.modoPruebaSinBalanza
       ? this.pesoPrueba : this.peso;
     if (!this.modoPruebaSinBalanza && (!this.conexion || pesoRegistro <= 0)) {
@@ -479,7 +478,6 @@ export class CamaraComponent implements OnInit, OnDestroy {
       this.mostrarAlerta('No se pudo identificar al usuario.');
       return;
     }
-    // El backend y MySQL reciben el peso original en gramos.
     const datos = {
       id_especie: this.datosPendientesVerificacion.id_especie,
       id_usuario: idUsuario,

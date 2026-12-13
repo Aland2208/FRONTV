@@ -1,104 +1,90 @@
+
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
 
 :host {
   --abyss: #0a1f33;
   --abyss-light: #123354;
-
   --teal: #12969e;
   --teal-glow: #4fd1c5;
-
   --coral: #ff6b4a;
-
   --foam: #f2f7fa;
   --surface: #ffffff;
-
   --ink: #1b2b3a;
   --slate: #5a6b7a;
-
   --success: #1fae7c;
   --danger: #e5484d;
-
   --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
   --font-sans: 'IBM Plex Sans', -apple-system, sans-serif;
-
   font-family: var(--font-sans);
 }
 
-
-/* ==========================================
-   FONDO GENERAL
-   ========================================== */
-
+/* FONDO GENERAL */
 ion-content.app-content {
   --background: var(--foam);
 }
 
-
-/* ==========================================
-   HEADER
-   ========================================== */
-
+/* HEADER */
 .app-toolbar {
   --background: var(--abyss);
   --color: white;
 }
 
-
 /* BOTONES DE LOS MENÚS */
-
 ion-menu-button {
   --color: white;
-
   font-size: 24px;
 }
 
-
-/* ==========================================
-   TÍTULO
-   ========================================== */
-
+/* TÍTULO */
 .app-title {
   display: block;
-
   font-family: var(--font-sans);
-
   font-weight: 700;
-
   font-size: 1.05rem;
-
   letter-spacing: 0.02em;
 }
-
-
 .app-subtitle {
   display: block;
-
   font-family: var(--font-mono);
-
   font-size: 0.7rem;
-
   letter-spacing: 0.12em;
-
   text-transform: uppercase;
-
   color: var(--teal-glow);
-
   margin-top: 2px;
 }
 
+/* SELECTOR DE KILOGRAMOS Y LIBRAS */
+.unidad-peso {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid rgba(79, 209, 197, .45);
+  border-radius: 8px;
+  margin-right: 4px;
+}
+.unidad-peso button {
+  background: transparent;
+  color: #fff;
+  padding: 7px 9px;
+  border-radius: 5px;
+  font: 600 .78rem var(--font-mono);
+  cursor: pointer;
+}
+.unidad-peso button.activa {
+  background: var(--teal-glow);
+  color: var(--abyss);
+}
+.unidad-peso button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
 
-/* ==========================================
-   RESPONSIVE
-   ========================================== */
-
+/* RESPONSIVE */
 @media (max-width: 480px) {
-
   .app-title {
     font-size: 0.95rem;
   }
-
   .app-subtitle {
     font-size: 0.62rem;
   }
-
 }

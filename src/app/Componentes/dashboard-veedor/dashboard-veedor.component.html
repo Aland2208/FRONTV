@@ -106,11 +106,14 @@
         </div>
         <div>
           <span>Peso total</span>
-          <strong>{{ cambio(resumen.peso_total, comparacion.peso_total, 1, ' g') }}</strong>
+          <strong>{{ cambio(unidadPeso.convertir(resumen.peso_total), unidadPeso.convertir(comparacion.peso_total), 3, '
+            ' + unidadPeso.unidad()) }}</strong>
         </div>
         <div>
           <span>Peso medio / captura</span>
-          <strong>{{ cambio(pesoMedio || 0, (comparacion.total_capturas ? comparacion.peso_total / comparacion.total_capturas : 0), 1, ' g/captura') }}</strong>
+          <strong>{{ cambio(unidadPeso.convertir(pesoMedio || 0), unidadPeso.convertir(comparacion.total_capturas ?
+            comparacion.peso_total / comparacion.total_capturas : 0), 3, ' ' + unidadPeso.unidad() + '/captura')
+            }}</strong>
         </div>
         <div>
           <span>Especies</span>
@@ -294,9 +297,7 @@
                 <td>
                   <div class="distribucion-celda">
                     <div class="barra-progreso">
-                      <div
-                        class="barra-progreso-valor"
-                        [style.width.%]="obtenerPorcentaje(especie.total_capturas)">
+                      <div class="barra-progreso-valor" [style.width.%]="obtenerPorcentaje(especie.total_capturas)">
                       </div>
                     </div>
 
@@ -319,9 +320,7 @@
                     </strong>
 
                     <div class="barra-confianza">
-                      <div
-                        class="barra-confianza-valor"
-                        [style.width.%]="especie.confianza_promedio">
+                      <div class="barra-confianza-valor" [style.width.%]="especie.confianza_promedio">
                       </div>
                     </div>
                   </div>

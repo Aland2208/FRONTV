@@ -168,7 +168,7 @@
           </div>
           <div class="estadistica">
             <span>Peso total</span>
-            <strong>{{ reporte.peso_total | number:'1.0-2' }} g</strong>
+            <strong>{{ unidadPeso.formatear(reporte.peso_total) }}</strong>
           </div>
           <div class="estadistica">
             <span>Confianza promedio</span>
@@ -272,7 +272,7 @@
           </div>
           <div class="detalle-estadistica">
             <span>Peso acumulado</span>
-            <strong>{{ reporteDetalle.peso_total | number:'1.0-2' }} g</strong>
+            <strong>{{ unidadPeso.formatear(reporteDetalle.peso_total) }}</strong>
           </div>
           <div class="detalle-estadistica">
             <span>Confianza promedio</span>
@@ -304,7 +304,7 @@
               <tr *ngFor="let captura of reporteDetalle.capturas; let i = index">
                 <td>{{ i + 1 }}</td>
                 <td>#{{ captura.id_captura }}</td>
-                <td>{{ captura.peso | number:'1.0-2' }} g</td>
+                <td>{{ unidadPeso.formatear(captura.peso) }}</td>
                 <td>{{ captura.porcentaje | number:'1.1-2' }}%</td>
                 <td>{{ formatearHora(captura.fecha_hora) }}</td>
               </tr>
@@ -330,7 +330,7 @@
             </div>
             <div class="foto-info">
               <strong>#{{ captura.id_captura }}</strong>
-              <span>{{ captura.peso | number:'1.0-2' }} g</span>
+              <span>{{ unidadPeso.formatear(captura.peso) }}</span>
             </div>
           </div>
         </div>

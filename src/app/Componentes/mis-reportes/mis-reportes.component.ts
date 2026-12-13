@@ -1,3 +1,5 @@
+import { inject } from '@angular/core';
+import { UnidadPesoS } from '../../servicios/unidad-peso-s';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -24,6 +26,7 @@ interface GrupoReportes {
   imports: [CommonModule, FormsModule, IonicModule]
 })
 export class MisReportesComponent implements OnInit, OnDestroy {
+  readonly unidadPeso = inject(UnidadPesoS);
   reportes: any[] = [];
   reportesDeHoy: any[] = [];
   reportesAnteriores: GrupoReportes[] = [];
